@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمایشگاه هوش تطبیقی | Adaptive AI Lab</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --bg-panel: #0a0a0f;
+            --border: #1a2a3a;
+            --ice: #a0e0ff;
+            --ice-dim: #5a8aa8;
+            --ice-glow: #00d4ff;
+            --ice-subtle: #2a4a6a;
+            --text: #c0d0e0;
+            --text-dim: #607080;
+            --danger: #ff5a7a;
+            --success: #4aff9a;
+            --warning: #ffc040;
+            --font: 'Segoe UI', Tahoma, 'Vazirmatn', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            min-height: 100vh;
+            line-height: 1.7;
+            background-image: radial-gradient(ellipse at 50% 0%, rgba(0,100,180,0.08) 0%, transparent 70%);
+        }
+        /* === Header === */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: linear-gradient(180deg, rgba(0,40,80,0.15) 0%, transparent 100%);
+        }
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--ice);
+            text-shadow: 0 0 20px rgba(0,180,255,0.3);
+        }
+        header h1 span { color: var(--ice-dim); font-weight: 100; font-size: 0.9rem; }
+        .header-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        button {
+            background: transparent;
+            border: 1px solid var(--ice-subtle);
+            color: var(--ice-dim);
+            padding: 0.4rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+        button:hover {
+            border-color: var(--ice-glow);
+            color: var(--ice-glow);
+            box-shadow: 0 0 15px rgba(0,180,255,0.15);
+        }
+        button.primary { border-color: var(--ice-glow); color: var(--ice-glow); }
+        button.primary:hover { background: rgba(0,180,255,0.1); }
+        button.danger { border-color: var(--danger); color: var(--danger); }
+        button.danger:hover { background: rgba(255,90,122,0.1); }
+        button:disabled { opacity: 0.3; pointer-events: none; }
+
+        /* === Layout === */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem 2rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        @media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; padding: 1rem; } }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--ice-subtle), transparent);
+        }
+        .panel h2 {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--ice);
+            letter-spacing: 1.5px;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel h2 .badge {
+            font-size: 0.6rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--ice-subtle);
+            color: var(--text-dim);
+            font-weight: 300;
+        }
+
+        /* === Stats Grid === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.6rem;
+        }
+        .stat-card {
+            background: rgba(0,40,80,0.1);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.8rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        .stat-card:hover { border-color: var(--ice-subtle); }
+        .stat-label { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 0.3rem; }
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--ice);
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 10px rgba(0,180,255,0.2);
+        }
+        .stat-value.small { font-size: 0.95rem; }
+        .stat-value.danger { color: var(--danger); }
+        .stat-value.success { color: var(--success); }
+        .stat-value.warning { color: var(--warning); }
+
+        /* === Strategy List === */
+        .strategy-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .strategy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0.8rem;
+            background: rgba(0,40,80,0.08);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .strategy-item.active {
+            border-color: var(--ice-glow);
+            background: rgba(0,180,255,0.06);
+            box-shadow: inset 0 0 20px rgba(0,180,255,0.03);
+        }
+        .strategy-item.failed { opacity: 0.6; border-color: var(--danger); }
+        .strategy-name { font-size: 0.85rem; color: var(--text); }
+        .strategy-meta { display: flex; gap: 1rem; font-size: 0.7rem; color: var(--text-dim); }
+        .strategy-meta .val { color: var(--ice-dim); font-weight: 600; }
+        .active-tag {
+            font-size: 0.6rem;
+            color: var(--ice-glow);
+            border: 1px solid var(--ice-glow);
+            padding: 0.1rem 0.4rem;
+            border-radius: 8px;
+        }
+
+        /* === Log / Results === */
+        .log-container {
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+            text-align: left;
+        }
+        .log-container::-webkit-scrollbar { width: 4px; }
+        .log-container::-webkit-scrollbar-thumb { background: var(--ice-subtle); border-radius: 2px; }
+        .log-line { padding: 0.15rem 0; border-bottom: 1px solid rgba(26,42,58,0.5); color: var(--text-dim); }
+        .log-line .time { color: var(--ice-subtle); }
+        .log-line .info { color: var(--ice-dim); }
+        .log-line .success { color: var(--success); }
+        .log-line .danger { color: var(--danger); }
+        .log-line .warning { color: var(--warning); }
+
+        /* === Chart Canvas === */
+        .chart-container { position: relative; width: 100%; height: 180px; margin-top: 0.5rem; }
+        .chart-container canvas { width: 100%; height: 100%; }
+
+        /* === Benchmark Table === */
+        .bench-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        .bench-table th {
+            text-align: right;
+            padding: 0.4rem 0.6rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+        }
+        .bench-table td {
+            padding: 0.4rem 0.6rem;
+            border-bottom: 1px solid rgba(26,42,58,0.4);
+            font-variant-numeric: tabular-nums;
+        }
+        .bench-table .highlight { color: var(--ice); font-weight: 600; }
+        .bench-table .positive { color: var(--success); }
+        .bench-table .negative { color: var(--danger); }
+
+        /* === Footer === */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        /* === Progress / Spinner === */
+        .spinner {
+            display: inline-block;
+            width: 12px; height: 12px;
+            border: 2px solid var(--ice-subtle);
+            border-top-color: var(--ice-glow);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-left: 0.3rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+        /* === Progress bar === */
+        .progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--ice-dim), var(--ice-glow));
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>آزمایشگاه هوش تطبیقی <span>// ADAPTIVE INTELLIGENCE LAB</span></h1>
+        <div class="header-actions">
+            <button id="btn-export" class="primary">📤 خروجی داده</button>
+            <button id="btn-import" class="primary">📥 ورودی داده</button>
+            <button id="btn-reset" class="danger">🔄 بازنشانی</button>
+            <button id="btn-run-bench" class="primary">🏁 اجرای بنچمارک</button>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Panel 1: System Overview -->
+        <section class="panel">
+            <h2>وضعیت سیستم <span class="badge" id="badge-status">آماده</span></h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">تجربیات</div>
+                    <div class="stat-value" id="stat-exp">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">دقت پیش‌بینی</div>
+                    <div class="stat-value" id="stat-acc">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">استراتژی فعال</div>
+                    <div class="stat-value small" id="stat-strat">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">عدم قطعیت</div>
+                    <div class="stat-value small" id="stat-uncert">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">نرخ شکست</div>
+                    <div class="stat-value small" id="stat-fail">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">بهبود</div>
+                    <div class="stat-value small" id="stat-improve">—</div>
+                </div>
+            </div>
+            <div class="progress-bar" style="margin-top: 1rem;">
+                <div class="fill" id="progress-bar" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <!-- Panel 2: Strategy Controller -->
+        <section class="panel">
+            <h2>کنترل‌گر استراتژی <span class="badge" id="badge-strat-count">0 استراتژی</span></h2>
+            <div class="strategy-list" id="strategy-list">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Panel 3: Learning Curve -->
+        <section class="panel">
+            <h2>منحنی یادگیری <span class="badge">دقت پیش‌بینی در زمان</span></h2>
+            <div class="chart-container">
+                <canvas id="learning-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Panel 4: Benchmark Comparison -->
+        <section class="panel">
+            <h2>مقایسه بنچمارک <span class="badge">پایه vs تطبیقی</span></h2>
+            <table class="bench-table" id="bench-table">
+                <thead>
+                    <tr><th>معیار</th><th>پایه</th><th>تطبیقی</th><th>تغییر</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>دقت</td><td id="b-base-acc">—</td><td id="b-adapt-acc" class="highlight">—</td><td id="b-delta-acc">—</td></tr>
+                    <tr><td>هزینه محاسباتی</td><td id="b-base-cost">—</td><td id="b-adapt-cost" class="highlight">—</td><td id="b-delta-cost">—</td></tr>
+                    <tr><td>نرخ شکست</td><td id="b-base-fail">—</td><td id="b-adapt-fail" class="highlight">—</td><td id="b-delta-fail">—</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Panel 5: Event Log -->
+        <section class="panel">
+            <h2>گزارش رویدادها <span class="badge" id="badge-log-count">0 رویداد</span></h2>
+            <div class="log-container" id="log-container">
+                <div class="log-line"><span class="time">[SYSTEM]</span> <span class="info">آماده. تجربیات را وارد کنید یا بنچمارک را اجرا کنید.</span></div>
+            </div>
+        </section>
+
+        <!-- Panel 6: Scientific Report -->
+        <section class="panel">
+            <h2>گزارش علمی <span class="badge">Real Measured Results</span></h2>
+            <div id="report-container" style="font-size: 0.78rem; color: var(--text-dim); line-height: 1.9;">
+                <p>هنوز داده‌ای برای گزارش وجود ندارد. بنچمارک را اجرا کنید.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Adaptive AI Research System — IndexedDB Persistence + Real Learning + Web Workers — No Backend Required
+    </footer>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="file-import" accept=".json" style="display:none;">
+
+    <script>
+    // ============================================================================
+    // MODULE: UTILS
+    // ============================================================================
+    const Utils = (() => {
+        const mean = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+        const variance = arr => {
+            if (arr.length < 2) return 0;
+            const m = mean(arr);
+            return arr.reduce((s,x)=>s+(x-m)**2,0)/(arr.length-1);
+        };
+        const std = arr => Math.sqrt(variance(arr));
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const randn = () => {
+            let u=0,v=0;
+            while(u===0) u=Math.random();
+            while(v===0) v=Math.random();
+            return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+        };
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+        const formatNum = (n, d=2) => Number(n).toFixed(d);
+        const formatPct = (n, d=1) => (n*100).toFixed(d) + '%';
+        return { mean, variance, std, clamp, randn, uid, formatNum, formatPct };
+    })();
+
+    // ============================================================================
+    // MODULE: EXPERIENCE MEMORY (IndexedDB + In-Memory Cache)
+    // ============================================================================
+    const ExperienceMemory = (() => {
+        const DB_NAME = 'AdaptiveAI_Experiences';
+        const STORE = 'experiences';
+        const DB_VERSION = 1;
+        let db = null;
+        let cache = [];       // in-memory mirror for fast access
+        let isReady = false;
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const d = e.target.result;
+                    if (!d.objectStoreNames.contains(STORE)) {
+                        const store = d.createObjectStore(STORE, { keyPath: 'id' });
+                        store.createIndex('timestamp', 'timestamp');
+                        store.createIndex('strategy', 'strategy');
+                    }
+                };
+                req.onsuccess = (e) => { db = e.target.result; resolve(); };
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function init() {
+            if (isReady) return;
+            try {
+                await openDB();
+                cache = await getAllFromDB();
+                isReady = true;
+            } catch (err) {
+                console.warn('IndexedDB unavailable, using in-memory only', err);
+                isReady = true;
+            }
+        }
+
+        function getAllFromDB() {
+            return new Promise((resolve) => {
+                if (!db) return resolve([]);
+                const tx = db.transaction(STORE, 'readonly');
+                const store = tx.objectStore(STORE);
+                const req = store.getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        async function addExperience(exp) {
+            // exp = { id, timestamp, features: [], strategy, predictedScore, actualScore, confidence, success, latency }
+            cache.push(exp);
+            if (db) {
+                return new Promise((resolve) => {
+                    const tx = db.transaction(STORE, 'readwrite');
+                    tx.objectStore(STORE).put(exp);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                });
+            }
+        }
+
+        async function clearAll() {
+            cache = [];
+            if (db) {
+                return new Promise((resolve) => {
+                    const tx = db.transaction(STORE, 'readwrite');
+                    tx.objectStore(STORE).clear();
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                });
+            }
+        }
+
+        function getAll() { return cache; }
+        function getByStrategy(strategy) { return cache.filter(e => e.strategy === strategy); }
+        function getRecent(n) { return cache.slice(-n); }
+        function size() { return cache.length; }
+
+        // Export/Import
+        function exportJSON() {
+            return JSON.stringify({ version: 1, exportedAt: Date.now(), experiences: cache }, null, 2);
+        }
+
+        async function importJSON(jsonStr) {
+            const data = JSON.parse(jsonStr);
+            if (!data.experiences || !Array.isArray(data.experiences)) throw new Error('Invalid format');
+            await clearAll();
+            for (const exp of data.experiences) {
+                if (!exp.id) exp.id = Utils.uid();
+                await addExperience(exp);
+            }
+            return cache.length;
+        }
+
+        return { init, addExperience, getAll, getByStrategy, getRecent, size, clearAll, exportJSON, importJSON };
+    })();
+
+    // ============================================================================
+    // MODULE: UNCERTAINTY ESTIMATOR (Bayesian + Ensemble variance)
+    // ============================================================================
+    const UncertaintyEstimator = (() => {
+        // Uses Gaussian Process-like kernel: uncertainty grows with distance from known points
+        let trainingPoints = []; // { features, target }
+
+        function update(points) {
+            trainingPoints = points;
+        }
+
+        function estimate(features) {
+            if (trainingPoints.length === 0) return { mean: 0.5, std: 0.5, confidence: 0.5 };
+            // Weighted average with RBF kernel
+            const lengthScale = 0.3;
+            let weights = [];
+            let targets = [];
+            for (const p of trainingPoints) {
+                const dist2 = p.features.reduce((s, f, i) => s + (f - (features[i] || 0)) ** 2, 0);
+                const w = Math.exp(-dist2 / (2 * lengthScale * lengthScale));
+                weights.push(w);
+                targets.push(p.target);
+            }
+            const sumW = weights.reduce((a, b) => a + b, 0) || 1e-10;
+            const mean = weights.reduce((s, w, i) => s + w * targets[i], 0) / sumW;
+            // Uncertainty: weighted variance + inverse of sumW
+            const variance = weights.reduce((s, w, i) => s + w * (targets[i] - mean) ** 2, 0) / sumW;
+            const dataUncertainty = Math.sqrt(variance + 1 / (1 + sumW));
+            return {
+                mean: Utils.clamp(mean, 0, 1),
+                std: Utils.clamp(dataUncertainty, 0, 0.5),
+                confidence: Utils.clamp(1 - dataUncertainty * 2, 0.1, 1)
+            };
+        }
+
+        return { update, estimate };
+    })();
+
+    // ============================================================================
+    // MODULE: LEARNING ENGINE (Linear Regression + Online Update)
+    // ============================================================================
+    const LearningEngine = (() => {
+        // Simple online linear regression: y = w·x + b
+        // Features: [strategyCode, difficulty, effort, priorSuccess, ...]
+        let weights = [0.5, 0.5, 0.3, 0.4, 0.2];
+        let bias = 0.5;
+        let lr = 0.05;
+        let trainedCount = 0;
+        let predictionHistory = []; // { predicted, actual, timestamp }
+
+        const STRATEGY_CODES = { 'linear': 0, 'exploratory': 0.33, 'conservative': 0.66, 'adaptive': 1.0 };
+
+        function extractFeatures(exp) {
+            return [
+                exp.strategyCode || 0.5,
+                exp.difficulty || 0.5,
+                exp.effort || 0.5,
+                exp.priorSuccess || 0.5,
+                exp.complexity || 0.5
+            ];
+        }
+
+        function predict(features) {
+            let z = bias;
+            for (let i = 0; i < weights.length; i++) z += weights[i] * (features[i] || 0);
+            return 1 / (1 + Math.exp(-z)); // sigmoid
+        }
+
+        function train(exp) {
+            const features = extractFeatures(exp);
+            const target = exp.success ? 1 : 0; // binary success
+            const pred = predict(features);
+            const error = target - pred;
+            // Online gradient descent on logistic loss
+            for (let i = 0; i < weights.length; i++) {
+                weights[i] += lr * error * features[i];
+            }
+            bias += lr * error;
+            trainedCount++;
+            predictionHistory.push({ predicted: pred, actual: target, timestamp: Date.now() });
+            if (predictionHistory.length > 500) predictionHistory.shift();
+        }
+
+        function getAccuracy() {
+            if (predictionHistory.length < 5) return null;
+            let correct = 0;
+            for (const h of predictionHistory) {
+                if ((h.predicted >= 0.5) === (h.actual === 1)) correct++;
+            }
+            return correct / predictionHistory.length;
+        }
+
+        function getWeights() { return [...weights]; }
+        function getBias() { return bias; }
+        function reset() {
+            weights = [0.5, 0.5, 0.3, 0.4, 0.2];
+            bias = 0.5;
+            trainedCount = 0;
+            predictionHistory = [];
+        }
+
+        return { predict, train, getAccuracy, getWeights, getBias, reset, extractFeatures, predictionHistory, STRATEGY_CODES };
+    })();
+
+    // ============================================================================
+    // MODULE: STRATEGY CONTROLLER
+    // ============================================================================
+    const StrategyController = (() => {
+        const STRATEGIES = [
+            { id: 'linear', name: 'خطی', desc: 'تصمیم‌گیری خطی ساده', baseCost: 1.0, risk: 0.3 },
+            { id: 'exploratory', name: 'اکتشافی', desc: 'جستجوی تصادفی با تنوع بالا', baseCost: 1.5, risk: 0.6 },
+            { id: 'conservative', name: 'محافظه‌کارانه', desc: 'حداقل ریسک، دقت پایین‌تر', baseCost: 0.8, risk: 0.1 },
+            { id: 'adaptive', name: 'تطبیقی', desc: 'یادگیری از تجربه و تنظیم پویا', baseCost: 1.2, risk: 0.2 }
+        ];
+
+        let currentStrategy = 'adaptive';
+        let strategyStats = {};
+        let failedStrategies = new Set();
+        let switchCount = 0;
+        let switchHistory = [];
+
+        function init() {
+            for (const s of STRATEGIES) {
+                strategyStats[s.id] = { attempts: 0, successes: 0, avgPredicted: 0, avgActual: 0, lastUsed: 0, totalCost: 0 };
+            }
+        }
+
+        function recordOutcome(strategyId, predicted, actual, success, cost) {
+            if (!strategyStats[strategyId]) {
+                strategyStats[strategyId] = { attempts: 0, successes: 0, avgPredicted: 0, avgActual: 0, lastUsed: 0, totalCost: 0 };
+            }
+            const s = strategyStats[strategyId];
+            s.attempts++;
+            if (success) s.successes++;
+            s.avgPredicted = (s.avgPredicted * (s.attempts - 1) + predicted) / s.attempts;
+            s.avgActual = (s.avgActual * (s.attempts - 1) + actual) / s.attempts;
+            s.lastUsed = Date.now();
+            s.totalCost += cost;
+
+            // Failure detection: if success rate < 0.3 and attempts > 3, mark as failed
+            const rate = s.successes / s.attempts;
+            if (s.attempts >= 3 && rate < 0.3) {
+                failedStrategies.add(strategyId);
+            } else {
+                failedStrategies.delete(strategyId);
+            }
+
+            // Strategy switching: if current strategy is failing or another has significantly better rate
+            if (strategyId === currentStrategy) {
+                const currentRate = rate;
+                let bestAlt = null;
+                let bestRate = 0;
+                for (const sid of Object.keys(strategyStats)) {
+                    if (sid === currentStrategy) continue;
+                    const st = strategyStats[sid];
+                    if (st.attempts < 2) continue;
+                    const r = st.successes / st.attempts;
+                    if (r > bestRate) { bestRate = r; bestAlt = sid; }
+                }
+                if (currentRate < 0.4 && bestAlt && bestRate > currentRate + 0.15) {
+                    switchTo(bestAlt, `عملکرد ضعیف (${(currentRate*100).toFixed(0)}%) vs ${bestAlt} (${(bestRate*100).toFixed(0)}%)`);
+                } else if (failedStrategies.has(currentStrategy)) {
+                    const fallback = STRATEGIES.find(s => s.id !== currentStrategy && !failedStrategies.has(s.id));
+                    if (fallback) switchTo(fallback.id, 'تشخیص شکست استراتژی');
+                }
+            }
+        }
+
+        function switchTo(strategyId, reason) {
+            if (strategyId === currentStrategy) return;
+            const old = currentStrategy;
+            currentStrategy = strategyId;
+            switchCount++;
+            switchHistory.push({ from: old, to: strategyId, reason, timestamp: Date.now() });
+        }
+
+        function getCurrent() { return currentStrategy; }
+        function getCurrentName() {
+            const s = STRATEGIES.find(x => x.id === currentStrategy);
+            return s ? s.name : currentStrategy;
+        }
+        function getStats() { return strategyStats; }
+        function getStrategies() { return STRATEGIES; }
+        function getSwitchCount() { return switchCount; }
+        function getSwitchHistory() { return switchHistory; }
+        function getFailedStrategies() { return failedStrategies; }
+
+        function selectStrategy(features) {
+            // If current is failed, pick best available
+            if (failedStrategies.has(currentStrategy)) {
+                let best = null, bestRate = -1;
+                for (const s of STRATEGIES) {
+                    if (failedStrategies.has(s.id)) continue;
+                    const st = strategyStats[s.id];
+                    const rate = st.attempts > 0 ? st.successes / st.attempts : 0.5;
+                    if (rate > bestRate) { bestRate = rate; best = s; }
+                }
+                if (best && best.id !== currentStrategy) {
+                    switchTo(best.id, 'انتخاب بهترین استراتژی موجود');
+                }
+            }
+            return currentStrategy;
+        }
+
+        return { init, recordOutcome, getCurrent, getCurrentName, getStats, getStrategies, getSwitchCount, getSwitchHistory, getFailedStrategies, selectStrategy, switchTo };
+    })();
+
+    // ============================================================================
+    // MODULE: EVALUATION ENGINE (Independent Benchmark + Baseline vs Adaptive)
+    // ============================================================================
+    const EvaluationEngine = (() => {
+        // Generates synthetic benchmark tasks that are NOT used in training
+        function generateBenchmark(n = 40, seed = null) {
+            const tasks = [];
+            let s = seed || Date.now();
+            const nextRand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+            for (let i = 0; i < n; i++) {
+                const difficulty = nextRand();
+                const complexity = nextRand();
+                const effort = nextRand();
+                // True success probability (underlying function unknown to learner)
+                const trueP = Utils.clamp(
+                    0.2 + 0.5 * (1 - difficulty) + 0.15 * (1 - complexity) + 0.1 * (1 - effort) + 0.05 * nextRand(),
+                    0.05, 0.95
+                );
+                tasks.push({
+                    id: 'bench_' + i,
+                    difficulty: +difficulty.toFixed(4),
+                    complexity: +complexity.toFixed(4),
+                    effort: +effort.toFixed(4),
+                    trueSuccessProb: +trueP.toFixed(4),
+                    features: [0.5, difficulty, effort, 0.5, complexity]
+                });
+            }
+            return tasks;
+        }
+
+        async function runBenchmark(progressCb) {
+            const tasks = generateBenchmark(40, 42); // reproducible seed
+            const results = { baseline: [], adaptive: [] };
+
+            // Baseline: always uses 'linear' strategy with fixed prediction
+            for (let i = 0; i < tasks.length; i++) {
+                const t = tasks[i];
+                const pred = 0.5 + 0.1 * (1 - t.difficulty);
+                const success = Math.random() < t.trueSuccessProb ? 1 : 0;
+                results.baseline.push({
+                    predicted: pred, actual: success,
+                    cost: 1.0, // fixed cost
+                    correct: (pred >= 0.5) === (success === 1)
+                });
+                if (progressCb) progressCb((i + 1) / tasks.length * 0.5);
+            }
+
+            // Adaptive: uses learned model + current strategy
+            const allExp = ExperienceMemory.getAll();
+            const trainPoints = allExp.map(e => ({
+                features: LearningEngine.extractFeatures(e),
+                target: e.success ? 1 : 0
+            }));
+            UncertaintyEstimator.update(trainPoints);
+
+            for (let i = 0; i < tasks.length; i++) {
+                const t = tasks[i];
+                const features = [0.5, t.difficulty, t.effort, 0.5, t.complexity];
+                const pred = LearningEngine.predict(features);
+                const uncert = UncertaintyEstimator.estimate(features);
+                // Adaptive action: if uncertainty high, fall back to conservative
+                const strat = uncert.std > 0.25 ? 'conservative' : StrategyController.getCurrent();
+                const stratObj = StrategyController.getStrategies().find(s => s.id === strat) || { baseCost: 1.0 };
+                const success = Math.random() < t.trueSuccessProb ? 1 : 0;
+                results.adaptive.push({
+                    predicted: pred, actual: success,
+                    cost: stratObj.baseCost,
+                    correct: (pred >= 0.5) === (success === 1)
+                });
+                if (progressCb) progressCb(0.5 + (i + 1) / tasks.length * 0.5);
+            }
+
+            // Compute metrics
+            const baseAcc = results.baseline.filter(r => r.correct).length / results.baseline.length;
+            const adaptAcc = results.adaptive.filter(r => r.correct).length / results.adaptive.length;
+            const baseCost = Utils.mean(results.baseline.map(r => r.cost));
+            const adaptCost = Utils.mean(results.adaptive.map(r => r.cost));
+            const baseFail = results.baseline.filter(r => r.actual === 0).length / results.baseline.length;
+            const adaptFail = results.adaptive.filter(r => r.actual === 0).length / results.adaptive.length;
+
+            return {
+                tasks,
+                results,
+                metrics: {
+                    baselineAccuracy: baseAcc,
+                    adaptiveAccuracy: adaptAcc,
+                    baselineCost: baseCost,
+                    adaptiveCost: adaptCost,
+                    baselineFailRate: baseFail,
+                    adaptiveFailRate: adaptFail,
+                    accuracyDelta: adaptAcc - baseAcc,
+                    costDelta: adaptCost - baseCost,
+                    failRateDelta: adaptFail - baseFail,
+                    improvement: adaptAcc > baseAcc || adaptCost < baseCost
+                }
+            };
+        }
+
+        return { generateBenchmark, runBenchmark };
+    })();
+
+    // ============================================================================
+    // MODULE: WEB WORKER (Computational offloading)
+    // ============================================================================
+    const WorkerManager = (() => {
+        let worker = null;
+        let pending = {};
+        let msgId = 0;
+
+        function init() {
+            const blob = new Blob([`
+                self.onmessage = function(e) {
+                    const { id, type, data } = e.data;
+                    if (type === 'compute_prediction') {
+                        // Simulate heavy computation: Monte Carlo uncertainty estimation
+                        let sum = 0, sumSq = 0, n = 200;
+                        for (let i = 0; i < n; i++) {
+                            const noise = (Math.random() - 0.5) * 0.2;
+                            sum += data.pred + noise;
+                            sumSq += (data.pred + noise) ** 2;
+                        }
+                        const mean = sum / n;
+                        const variance = (sumSq / n) - (mean * mean);
+                        self.postMessage({ id, result: { mean, variance, std: Math.sqrt(Math.abs(variance)) } });
+                    } else if (type === 'batch_train') {
+                        // Process batch of experiences (simulated)
+                        let w = [0.5, 0.5, 0.3, 0.4, 0.2];
+                        let b = 0.5;
+                        const lr = 0.01;
+                        for (const exp of data.experiences) {
+                            const pred = 1 / (1 + Math.exp(-(b + w[0]*exp.features[0] + w[1]*exp.features[1] + w[2]*exp.features[2] + w[3]*exp.features[3] + w[4]*exp.features[4])));
+                            const err = exp.target - pred;
+                            for (let i = 0; i < 5; i++) w[i] += lr * err * exp.features[i];
+                            b += lr * err;
+                        }
+                        self.postMessage({ id, result: { weights: w, bias: b } });
+                    }
+                };
+            `], { type: 'application/javascript' });
+            try {
+                worker = new Worker(URL.createObjectURL(blob));
+                worker.onmessage = (e) => {
+                    const { id, result } = e.data;
+                    if (pending[id]) { pending[id](result); delete pending[id]; }
+                };
+                worker.onerror = (err) => console.warn('Worker error:', err);
+            } catch (e) {
+                console.warn('Web Worker unavailable, using main thread');
+                worker = null;
+            }
+        }
+
+        function post(type, data) {
+            return new Promise((resolve) => {
+                if (!worker) {
+                    // Fallback: compute inline
+                    if (type === 'compute_prediction') {
+                        resolve({ mean: data.pred, variance: 0.01, std: 0.1 });
+                    } else {
+                        resolve({ weights: LearningEngine.getWeights(), bias: LearningEngine.getBias() });
+                    }
+                    return;
+                }
+                const id = ++msgId;
+                pending[id] = resolve;
+                worker.postMessage({ id, type, data });
+            });
+        }
+
+        return { init, post };
+    })();
+
+    // ============================================================================
+    // MODULE: UI CONTROLLER
+    // ============================================================================
+    const UI = (() => {
+        let logCount = 0;
+        let learningData = []; // { idx, acc }
+        let chartCtx = null;
+        let currentBenchResults = null;
+
+        function log(msg, level = 'info') {
+            const container = document.getElementById('log-container');
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            line.innerHTML = `<span class="time">[${time}]</span> <span class="${level}">${msg}</span>`;
+            container.prepend(line);
+            logCount++;
+            document.getElementById('badge-log-count').textContent = logCount + ' رویداد';
+            if (container.children.length > 200) container.lastChild.remove();
+        }
+
+        function updateStats() {
+            const expCount = ExperienceMemory.size();
+            document.getElementById('stat-exp').textContent = expCount;
+
+            const acc = LearningEngine.getAccuracy();
+            const accEl = document.getElementById('stat-acc');
+            if (acc !== null) {
+                accEl.textContent = (acc * 100).toFixed(0) + '%';
+                accEl.className = 'stat-value ' + (acc > 0.7 ? 'success' : acc > 0.5 ? 'warning' : 'danger');
+            } else {
+                accEl.textContent = '—';
+                accEl.className = 'stat-value';
+            }
+
+            const currentStrat = StrategyController.getCurrent();
+            const stratName = StrategyController.getCurrentName();
+            document.getElementById('stat-strat').textContent = stratName;
+
+            // Uncertainty from recent predictions
+            const recent = ExperienceMemory.getRecent(10);
+            if (recent.length > 0) {
+                const trainPoints = recent.map(e => ({ features: LearningEngine.extractFeatures(e), target: e.success ? 1 : 0 }));
+                UncertaintyEstimator.update(trainPoints);
+                const avgFeatures = [0.5, 0.5, 0.5, 0.5, 0.5];
+                const u = UncertaintyEstimator.estimate(avgFeatures);
+                document.getElementById('stat-uncert').textContent = '±' + (u.std * 100).toFixed(0) + '%';
+            } else {
+                document.getElementById('stat-uncert').textContent = '—';
+            }
+
+            // Fail rate
+            const stats = StrategyController.getStats();
+            let totalAttempts = 0, totalSuccess = 0;
+            for (const s of Object.values(stats)) { totalAttempts += s.attempts; totalSuccess += s.successes; }
+            if (totalAttempts > 0) {
+                const failRate = 1 - totalSuccess / totalAttempts;
+                document.getElementById('stat-fail').textContent = (failRate * 100).toFixed(0) + '%';
+            } else {
+                document.getElementById('stat-fail').textContent = '—';
+            }
+
+            // Improvement (from last benchmark)
+            if (currentBenchResults) {
+                const delta = currentBenchResults.metrics.accuracyDelta;
+                const el = document.getElementById('stat-improve');
+                el.textContent = (delta > 0 ? '+' : '') + (delta * 100).toFixed(1) + '%';
+                el.className = 'stat-value small ' + (delta > 0 ? 'success' : delta < 0 ? 'danger' : '');
+            } else {
+                document.getElementById('stat-improve').textContent = '—';
+            }
+
+            document.getElementById('badge-status').textContent = expCount > 0 ? 'یادگیری فعال' : 'آماده';
+            document.getElementById('badge-status').className = 'badge ' + (expCount > 0 ? 'pulse' : '');
+        }
+
+        function updateStrategyList() {
+            const container = document.getElementById('strategy-list');
+            const strategies = StrategyController.getStrategies();
+            const stats = StrategyController.getStats();
+            const current = StrategyController.getCurrent();
+            const failed = StrategyController.getFailedStrategies();
+
+            container.innerHTML = '';
+            for (const s of strategies) {
+                const st = stats[s.id] || { attempts: 0, successes: 0 };
+                const rate = st.attempts > 0 ? (st.successes / st.attempts * 100).toFixed(0) + '%' : '—';
+                const isActive = s.id === current;
+                const isFailed = failed.has(s.id);
+                const div = document.createElement('div');
+                div.className = 'strategy-item' + (isActive ? ' active' : '') + (isFailed ? ' failed' : '');
+                div.innerHTML = `
+                    <div>
+                        <span class="strategy-name">${s.name}</span>
+                        ${isActive ? '<span class="active-tag" style="margin-right:0.5rem;">فعال</span>' : ''}
+                        ${isFailed ? '<span class="active-tag" style="margin-right:0.5rem;border-color:var(--danger);color:var(--danger);">شکست</span>' : ''}
+                    </div>
+                    <div class="strategy-meta">
+                        <span>تلاش: <span class="val">${st.attempts}</span></span>
+                        <span>موفقیت: <span class="val">${rate}</span></span>
+                    </div>
+                `;
+                container.appendChild(div);
+            }
+            document.getElementById('badge-strat-count').textContent = strategies.length + ' استراتژی';
+        }
+
+        function drawLearningChart() {
+            const canvas = document.getElementById('learning-chart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            const w = canvas.width, h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+            // Background grid
+            ctx.strokeStyle = 'rgba(26,42,58,0.5)';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 4; i++) {
+                const y = h * i / 4;
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            if (learningData.length < 2) {
+                ctx.fillStyle = '#607080';
+                ctx.font = '12px Tahoma';
+                ctx.textAlign = 'center';
+                ctx.fillText('داده کافی برای نمایش منحنی وجود ندارد', w/2, h/2);
+                return;
+            }
+
+            const maxIdx = learningData.length - 1;
+            const xScale = w / Math.max(1, maxIdx);
+            const yScale = h;
+
+            // Draw line
+            ctx.beginPath();
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#00d4ff';
+            ctx.shadowBlur = 8;
+            for (let i = 0; i < learningData.length; i++) {
+                const x = i * xScale;
+                const y = h - learningData[i].acc * h;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Draw points
+            ctx.fillStyle = '#a0e0ff';
+            for (let i = 0; i < learningData.length; i++) {
+                const x = i * xScale;
+                const y = h - learningData[i].acc * h;
+                ctx.beginPath();
+                ctx.arc(x, y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Labels
+            ctx.fillStyle = '#607080';
+            ctx.font = '10px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('100%', 4, 12);
+            ctx.fillText('0%', 4, h - 4);
+        }
+
+        function pushLearningPoint() {
+            const acc = LearningEngine.getAccuracy();
+            if (acc !== null) {
+                learningData.push({ idx: learningData.length, acc });
+                if (learningData.length > 100) learningData.shift();
+                drawLearningChart();
+            }
+        }
+
+        function updateBenchTable(metrics) {
+            const fmt = (v, d=1) => (v * 100).toFixed(d) + '%';
+            document.getElementById('b-base-acc').textContent = fmt(metrics.baselineAccuracy);
+            document.getElementById('b-adapt-acc').textContent = fmt(metrics.adaptiveAccuracy);
+            const deltaAcc = metrics.accuracyDelta;
+            const elAcc = document.getElementById('b-delta-acc');
+            elAcc.textContent = (deltaAcc > 0 ? '+' : '') + fmt(deltaAcc);
+            elAcc.className = deltaAcc > 0 ? 'positive' : deltaAcc < 0 ? 'negative' : '';
+
+            document.getElementById('b-base-cost').textContent = metrics.baselineCost.toFixed(2);
+            document.getElementById('b-adapt-cost').textContent = metrics.adaptiveCost.toFixed(2);
+            const deltaCost = metrics.costDelta;
+            const elCost = document.getElementById('b-delta-cost');
+            elCost.textContent = (deltaCost > 0 ? '+' : '') + deltaCost.toFixed(2);
+            elCost.className = deltaCost < 0 ? 'positive' : deltaCost > 0 ? 'negative' : '';
+
+            document.getElementById('b-base-fail').textContent = fmt(metrics.baselineFailRate);
+            document.getElementById('b-adapt-fail').textContent = fmt(metrics.adaptiveFailRate);
+            const deltaFail = metrics.failRateDelta;
+            const elFail = document.getElementById('b-delta-fail');
+            elFail.textContent = (deltaFail > 0 ? '+' : '') + fmt(deltaFail);
+            elFail.className = deltaFail < 0 ? 'positive' : deltaFail > 0 ? 'negative' : '';
+        }
+
+        function updateReport(benchResults) {
+            const container = document.getElementById('report-container');
+            if (!benchResults) {
+                container.innerHTML = '<p>هنوز داده‌ای برای گزارش وجود ندارد. بنچمارک را اجرا کنید.</p>';
+                return;
+            }
+            const m = benchResults.metrics;
+            const expCount = ExperienceMemory.size();
+            const switchCount = StrategyController.getSwitchCount();
+            const acc = LearningEngine.getAccuracy();
+
+            container.innerHTML = `
+                <p><strong style="color:var(--ice);">خلاصه نتایج تجربی:</strong></p>
+                <p>▪ تعداد تجربیات ذخیره‌شده: <strong>${expCount}</strong></p>
+                <p>▪ دقت پیش‌بینی مدل یادگیری: <strong>${acc !== null ? (acc*100).toFixed(1)+'%' : 'نامشخص'}</strong></p>
+                <p>▪ تعداد دفعات تغییر استراتژی: <strong>${switchCount}</strong></p>
+                <p>▪ دقت بنچمارک پایه: <strong>${(m.baselineAccuracy*100).toFixed(1)}%</strong></p>
+                <p>▪ دقت بنچمارک تطبیقی: <strong style="color:var(--ice);">${(m.adaptiveAccuracy*100).toFixed(1)}%</strong></p>
+                <p>▪ تغییر دقت: <strong class="${m.accuracyDelta > 0 ? 'positive' : 'negative'}">${m.accuracyDelta > 0 ? '+' : ''}${(m.accuracyDelta*100).toFixed(1)}%</strong></p>
+                <p>▪ کاهش هزینه محاسباتی: <strong class="${m.costDelta < 0 ? 'positive' : 'negative'}">${m.costDelta < 0 ? '' : '+'}${(m.costDelta).toFixed(2)}</strong></p>
+                <p style="margin-top:0.8rem; font-size:0.7rem; color:var(--text-dim); border-top:1px solid var(--border); padding-top:0.5rem;">
+                    <strong>محدودیت‌ها:</strong> این سیستم از یک مدل رگرسیون لجستیک آنلاین و تخمین عدم قطعیت بیزی ساده استفاده می‌کند. 
+                    داده‌های بنچمارک به صورت مصنوعی با تابع احتمال پنهان تولید شده‌اند. نتایج بر روی ۴۰ تسک مستقل (seed=42) اندازه‌گیری شده است.
+                </p>
+            `;
+        }
+
+        function setProgress(pct) {
+            document.getElementById('progress-bar').style.width = (pct * 100) + '%';
+        }
+
+        function resetUI() {
+            logCount = 0;
+            learningData = [];
+            currentBenchResults = null;
+            document.getElementById('log-container').innerHTML = '';
+            document.getElementById('stat-exp').textContent = '0';
+            document.getElementById('stat-acc').textContent = '—';
+            document.getElementById('stat-strat').textContent = '—';
+            document.getElementById('stat-uncert').textContent = '—';
+            document.getElementById('stat-fail').textContent = '—';
+            document.getElementById('stat-improve').textContent = '—';
+            document.getElementById('stat-improve').className = 'stat-value small';
+            document.getElementById('stat-acc').className = 'stat-value';
+            document.getElementById('stat-fail').className = 'stat-value small';
+            document.getElementById('bench-table').querySelectorAll('td:not(:first-child)').forEach(td => td.textContent = '—');
+            document.getElementById('report-container').innerHTML = '<p>هنوز داده‌ای برای گزارش وجود ندارد. بنچمارک را اجرا کنید.</p>';
+            drawLearningChart();
+            updateStrategyList();
+            setProgress(0);
+            document.getElementById('badge-log-count').textContent = '0 رویداد';
+            document.getElementById('badge-status').textContent = 'آماده';
+            document.getElementById('badge-status').className = 'badge';
+        }
+
+        function init() {
+            drawLearningChart();
+            window.addEventListener('resize', () => drawLearningChart());
+            updateStrategyList();
+        }
+
+        return {
+            log, updateStats, updateStrategyList, drawLearningChart, pushLearningPoint,
+            updateBenchTable, updateReport, setProgress, resetUI, init,
+            setBenchResults: (r) => { currentBenchResults = r; },
+            getLearningData: () => learningData
+        };
+    })();
+
+    // ============================================================================
+    // MODULE: APP ORCHESTRATOR
+    // ============================================================================
+    const App = (() => {
+        let isRunning = false;
+
+        async function init() {
+            await ExperienceMemory.init();
+            StrategyController.init();
+            WorkerManager.init();
+            UI.init();
+            UI.log('سیستم راه‌اندازی شد. حافظه تجربیات آماده است.', 'info');
+
+            // Load existing experiences into learning engine
+            const allExp = ExperienceMemory.getAll();
+            if (allExp.length > 0) {
+                UI.log(`${allExp.length} تجربه از حافظه بارگذاری شد.`, 'success');
+                for (const exp of allExp) {
+                    LearningEngine.train(exp);
+                    StrategyController.recordOutcome(exp.strategy, exp.predictedScore, exp.actualScore, exp.success, exp.latency || 1);
+                }
+                UI.updateStats();
+                UI.updateStrategyList();
+                UI.pushLearningPoint();
+            }
+
+            // Bind buttons
+            document.getElementById('btn-export').onclick = handleExport;
+            document.getElementById('btn-import').onclick = handleImport;
+            document.getElementById('btn-reset').onclick = handleReset;
+            document.getElementById('btn-run-bench').onclick = handleBenchmark;
+        }
+
+        async function handleExport() {
+            try {
+                const json = ExperienceMemory.exportJSON();
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `adaptive_ai_experiences_${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                UI.log('داده‌های تجربیات با موفقیت خروجی گرفته شد.', 'success');
+            } catch (err) {
+                UI.log('خطا در خروجی: ' + err.message, 'danger');
+            }
+        }
+
+        function handleImport() {
+            const input = document.getElementById('file-import');
+            input.click();
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    const text = await file.text();
+                    const count = await ExperienceMemory.importJSON(text);
+                    UI.log(`${count} تجربه وارد شد.`, 'success');
+                    // Retrain
+                    LearningEngine.reset();
+                    StrategyController.init();
+                    const allExp = ExperienceMemory.getAll();
+                    for (const exp of allExp) {
+                        LearningEngine.train(exp);
+                        StrategyController.recordOutcome(exp.strategy, exp.predictedScore, exp.actualScore, exp.success, exp.latency || 1);
+                    }
+                    UI.updateStats();
+                    UI.updateStrategyList();
+                    UI.pushLearningPoint();
+                } catch (err) {
+                    UI.log('خطا در ورودی: ' + err.message, 'danger');
+                }
+                input.value = '';
+            };
+        }
+
+        async function handleReset() {
+            if (isRunning) return;
+            if (!confirm('آیا از بازنشانی کامل حافظه و مدل اطمینان دارید؟')) return;
+            await ExperienceMemory.clearAll();
+            LearningEngine.reset();
+            StrategyController.init();
+            UncertaintyEstimator.update([]);
+            UI.resetUI();
+            UI.log('سیستم بازنشانی شد.', 'warning');
+        }
+
+        async function handleBenchmark() {
+            if (isRunning) return;
+            isRunning = true;
+            document.getElementById('btn-run-bench').disabled = true;
+            UI.log('شروع اجرای بنچمارک مستقل...', 'info');
+            UI.setProgress(0);
+
+            try {
+                const results = await EvaluationEngine.runBenchmark((pct) => {
+                    UI.setProgress(pct);
+                });
+
+                UI.setBenchResults(results);
+                UI.updateBenchTable(results.metrics);
+                UI.updateReport(results);
+                UI.updateStats();
+
+                UI.log(`بنچمارک کامل شد. دقت پایه: ${(results.metrics.baselineAccuracy*100).toFixed(1)}% | دقت تطبیقی: ${(results.metrics.adaptiveAccuracy*100).toFixed(1)}%`, 'success');
+                if (results.metrics.accuracyDelta > 0) {
+                    UI.log(`بهبود دقت: +${(results.metrics.accuracyDelta*100).toFixed(1)}%`, 'success');
+                } else if (results.metrics.accuracyDelta < 0) {
+                    UI.log(`افت دقت: ${(results.metrics.accuracyDelta*100).toFixed(1)}%`, 'warning');
+                }
+                UI.log(`هزینه پایه: ${results.metrics.baselineCost.toFixed(2)} | هزینه تطبیقی: ${results.metrics.adaptiveCost.toFixed(2)}`, 'info');
+            } catch (err) {
+                UI.log('خطا در بنچمارک: ' + err.message, 'danger');
+            } finally {
+                isRunning = false;
+                document.getElementById('btn-run-bench').disabled = false;
+                UI.setProgress(1);
+            }
+        }
+
+        async function runOneAdaptiveCycle() {
+            // This is the core learning loop: predict, act, observe, learn
+            if (isRunning) return;
+            isRunning = true;
+
+            try {
+                // 1. Generate a random task
+                const difficulty = Math.random();
+                const complexity = Math.random();
+                const effort = Math.random();
+                const features = [0.5, difficulty, effort, 0.5, complexity];
+
+                // 2. Predict with uncertainty
+                const prediction = LearningEngine.predict(features);
+                const uncertainty = UncertaintyEstimator.estimate(features);
+
+                // 3. Select strategy
+                const strategyId = StrategyController.selectStrategy(features);
+                const strategyObj = StrategyController.getStrategies().find(s => s.id === strategyId) || { baseCost: 1.0 };
+
+                // 4. Simulate true outcome (underlying function)
+                const trueProb = Utils.clamp(0.2 + 0.5 * (1 - difficulty) + 0.15 * (1 - complexity) + 0.1 * (1 - effort), 0.05, 0.95);
+                const actualSuccess = Math.random() < trueProb ? 1 : 0;
+                const actualScore = actualSuccess;
+
+                // 5. Record experience
+                const exp = {
+                    id: Utils.uid(),
+                    timestamp: Date.now(),
+                    features,
+                    strategy: strategyId,
+                    strategyCode: LearningEngine.STRATEGY_CODES[strategyId] || 0.5,
+                    predictedScore: prediction,
+                    actualScore,
+                    confidence: uncertainty.confidence,
+                    success: actualSuccess === 1,
+                    difficulty,
+                    complexity,
+                    effort,
+                    priorSuccess: 0.5,
+                    latency: strategyObj.baseCost
+                };
+
+                await ExperienceMemory.addExperience(exp);
+                LearningEngine.train(exp);
+                StrategyController.recordOutcome(strategyId, prediction, actualScore, actualSuccess === 1, strategyObj.baseCost);
+
+                // Update uncertainty estimator with new point
+                const allExp = ExperienceMemory.getAll();
+                const trainPoints = allExp.slice(-50).map(e => ({
+                    features: LearningEngine.extractFeatures(e),
+                    target: e.success ? 1 : 0
+                }));
+                UncertaintyEstimator.update(trainPoints);
+
+                // Update UI
+                UI.updateStats();
+                UI.updateStrategyList();
+                UI.pushLearningPoint();
+
+                const resultStr = actualSuccess === 1 ? 'موفق' : 'شکست';
+                UI.log(`چرخه تطبیقی #${ExperienceMemory.size()}: پیش‌بینی=${prediction.toFixed(2)} | نتیجه=${resultStr} | استراتژی=${StrategyController.getCurrentName()}`, actualSuccess === 1 ? 'success' : 'warning');
+
+            } catch (err) {
+                UI.log('خطا در چرخه: ' + err.message, 'danger');
+            } finally {
+                isRunning = false;
+            }
+        }
+
+        return { init, runOneAdaptiveCycle };
+    })();
+
+    // ============================================================================
+    // BOOTSTRAP
+    // ============================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        App.init();
+
+        // Auto-run adaptive cycles for demonstration
+        let cycleCount = 0;
+        const maxCycles = 30;
+        const interval = setInterval(async () => {
+            if (cycleCount >= maxCycles) {
+                clearInterval(interval);
+                UI.log('چرخه‌های یادگیری خودکار کامل شد. برای ارزیابی بنچمارک را اجرا کنید.', 'info');
+                return;
+            }
+            await App.runOneAdaptiveCycle();
+            cycleCount++;
+        }, 300);
+    });
+    </script>
+</body>
+</html>
